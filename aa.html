@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم أمازون فودز - التدريب والقائمة</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* خط Cairo لدعم أفضل للغة العربية */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+        
+        /* لتنسيق شريط التمرير في مربع الدردشة */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #f97316; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #fff7ed; }
+
+        /* إخفاء المحتوى الافتراضي */
+        [data-page] { display: none; }
+        [data-page="home"] { display: block; }
+        
+        /* تنسيق النجوم */
+        .rating .fill { color: #facc15; } /* لون أصفر */
+        .rating .empty { color: #d1d5db; } /* لون رمادي */
+
+        /* تأثير الأزرار */
+        .btn-amazon { transition: all 0.2s; }
+        .btn-amazon:hover { background-color: #ea580c; }
+        .btn-amazon:active { transform: translateY(1px); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- شريط التنقل العلوي (Amazon Style) -->
+    <header class="bg-gray-900 text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-between items-center">
+            
+            <!-- الشعار وروابط التنقل -->
+            <div class="flex items-center space-x-6 space-x-reverse">
+                <a href="#" onclick="navigate('home')" class="text-3xl font-black text-orange-400 hover:text-orange-300">
+                    <i data-lucide="utensils" class="w-7 h-7 inline-block ml-1"></i> أمازون فودز
+                </a>
+                <nav class="hidden lg:flex space-x-4 space-x-reverse text-sm font-semibold">
+                    <a href="#" onclick="navigate('menu')" class="p-2 rounded-lg hover:bg-gray-700">القائمة</a>
+                    <a href="#" onclick="navigate('training')" class="p-2 rounded-lg hover:bg-gray-700">التدريب</a>
+                    <a href="#" onclick="navigate('dashboard')" class="p-2 rounded-lg hover:bg-gray-700">لوحة المتدرب</a>
+                    <a href="#" onclick="navigate('faq')" class="p-2 rounded-lg hover:bg-gray-700">الأسئلة الشائعة</a>
+                </nav>
+            </div>
+
+            <!-- شريط البحث -->
+            <div class="flex-grow max-w-xl mx-4 hidden md:block">
+                <div class="relative">
+                    <input type="search" placeholder="ابحث عن طبق، مكون، أو وحدة تدريب..." class="w-full p-2 pr-10 rounded-lg text-sm text-gray-900 focus:ring-orange-500 focus:border-orange-500">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2"></i>
+                </div>
+            </div>
+
+            <!-- الحساب والسلة -->
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <a href="#" class="flex flex-col text-sm hover:text-orange-400 p-1">
+                    <span class="text-xs">مرحباً، أحمد</span>
+                    <span class="font-bold">الحساب والقوائم</span>
+                </a>
+                <a href="#" onclick="navigate('cart')" class="relative flex items-center hover:text-orange-400 p-1">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    <span id="cart-count" class="absolute top-0 right-0 bg-orange-500 rounded-full w-4 h-4 text-xs flex items-center justify-center -mt-1 -mr-2 font-bold text-gray-900">0</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- شريط التصنيفات (للهاتف/أسفل البار) -->
+        <div class="bg-gray-800 py-1.5 overflow-x-auto whitespace-nowrap lg:hidden">
+            <div id="category-bar" class="container mx-auto px-4 flex space-x-4 space-x-reverse text-sm">
+                <!-- يتم تحميل التصنيفات هنا بواسطة JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+        
+        <!-- 1. الصفحة الرئيسية (Home) -->
+        <section data-page="home" class="home-page space-y-10">
+            <!-- عروض اليوم (Carousel Simulation) -->
+            <div class="bg-yellow-100 p-6 rounded-xl shadow-inner border-4 border-yellow-300">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">⭐ عروض اليوم الخاصة ⭐</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-4 rounded-lg shadow-md border-r-4 border-orange-500">
+                        <p class="text-lg font-semibold">برجر كلاسيك + عصير ليمون</p>
+                        <p class="text-sm text-gray-500 line-through">السعر الأصلي: 65 ر.س</p>
+                        <p class="text-xl font-bold text-orange-600">بسعر: 50 ر.س</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md border-r-4 border-orange-500">
+                        <p class="text-lg font-semibold">تخفيض 20% على جميع السلطات</p>
+                        <p class="text-sm text-gray-500">عرض متاح حتى نهاية اليوم.</p>
+                    </div>
+                    <div onclick="navigate('training')" class="bg-white p-4 rounded-lg shadow-md border-r-4 border-red-500 cursor-pointer hover:bg-red-50 transition">
+                        <p class="text-lg font-semibold text-red-700">ابدأ تدريب النظافة!</p>
+                        <p class="text-sm text-gray-500">احصل على شارة "سفير النظافة" فوراً.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الأقسام الرئيسية (بشكل بطاقات كبيرة) -->
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2 mb-6">تسوق حسب القسم</h2>
+            <div id="home-categories" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- سيتم ملء هذه البطاقات بواسطة JS -->
+            </div>
+        </section>
+
+        <!-- 2. صفحة القائمة والبحث (Menu) -->
+        <section data-page="menu" class="menu-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">القائمة الكاملة</h2>
+            <div id="menu-filter" class="flex flex-wrap gap-2 mb-6">
+                 <!-- أزرار التصنيف يتم تحميلها هنا بواسطة JS -->
+            </div>
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- سيتم ملء بطاقات المنتجات هنا -->
+            </div>
+        </section>
+
+        <!-- 3. صفحة تفاصيل الطبق (Dish Details) -->
+        <section data-page="dish-details" class="dish-details-page">
+            <button onclick="navigate('menu')" class="text-orange-600 hover:text-orange-700 font-semibold mb-4 flex items-center">
+                <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i> العودة للقائمة
+            </button>
+            <div id="dish-details-content" class="bg-white p-8 rounded-xl shadow-lg">
+                <!-- سيتم عرض تفاصيل الطبق هنا -->
+            </div>
+        </section>
+
+        <!-- 4. سلة المشتريات (Cart) -->
+        <section data-page="cart" class="cart-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">سلة المشتريات</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-4" id="cart-items-list">
+                    <p class="text-gray-600 text-center p-8 bg-white rounded-xl shadow-md">سلتك فارغة حالياً.</p>
+                </div>
+                
+                <!-- ملخص الطلب -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border-t-4 border-orange-500 h-fit">
+                    <h3 class="text-xl font-bold mb-4 border-b pb-2">ملخص الطلب</h3>
+                    <div class="space-y-2 text-gray-700">
+                        <div class="flex justify-between"><span>المجموع الفرعي:</span> <span id="subtotal">0 ر.س</span></div>
+                        <div class="flex justify-between"><span>الخصم (كوبون):</span> <span class="text-green-600">- 0 ر.س</span></div>
+                        <div class="flex justify-between font-bold text-lg pt-2 border-t mt-2"><span>المجموع الكلي:</span> <span id="total" class="text-orange-600">0 ر.س</span></div>
+                    </div>
+                    <button onclick="simulateCheckout()" class="btn-amazon bg-orange-500 text-white w-full py-3 rounded-lg font-bold mt-6">
+                        اتمام عملية الدفع
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. صفحة الأسئلة الشائعة -->
+        <section data-page="faq" class="faq-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">الأسئلة الشائعة والمساعدة</h2>
+            <p class="text-gray-600 mb-8">يمكنك طرح سؤالك مباشرة على المساعد الآلي أسفل الصفحة، أو استعراض الإجابات المحددة هنا.</p>
+            <div class="space-y-4">
+                <div class="bg-white p-5 rounded-xl shadow-md">
+                    <details>
+                        <summary class="font-bold cursor-pointer text-gray-800 hover:text-orange-600">من هو مصمم ومبرمج هذا الموقع؟</summary>
+                        <p class="text-gray-600 mt-2 pr-4 border-r-2 border-orange-500">المصمم والمسؤول الإداري للموقع هو محمد فتحي.</p>
+                    </details>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-md">
+                    <details>
+                        <summary class="font-bold cursor-pointer text-gray-800 hover:text-orange-600">ما هي المكونات الرئيسية لطبق "باستا ألفريدو"؟</summary>
+                        <p class="text-gray-600 mt-2 pr-4 border-r-2 border-orange-500">المكونات الأساسية هي باستا فيتوتشيني، صلصة كريمة، وفطر.</p>
+                    </details>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-md">
+                    <details>
+                        <summary class="font-bold cursor-pointer text-gray-800 hover:text-orange-600">ما هي الوحدة التدريبية التي تركز على التعامل مع نظام الـ POS؟</summary>
+                        <p class="text-gray-600 mt-2 pr-4 border-r-2 border-orange-500">وحدة "إدارة الطلبات والـ POS" هي التي تغطي هذا الموضوع.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 6. التدريب والاختبارات (Training) -->
+        <section data-page="training" class="training-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">وحدات التدريب الأساسية</h2>
+            <div id="module-list" class="space-y-4">
+                <!-- سيتم ملء هذه البطاقات بواسطة JS -->
+            </div>
+        </section>
+
+        <!-- 7. لوحة المتدرب (Dashboard) -->
+        <section data-page="dashboard" class="dashboard-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">لوحة المتدرب</h2>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-orange-500">
+                <div class="flex items-center space-x-4 space-x-reverse mb-6">
+                    <img class="w-16 h-16 rounded-full object-cover border-4 border-orange-200" src="https://placehold.co/100x100/fcd34d/713f12?text=A" alt="">
+                    <div>
+                        <p class="text-xl font-bold text-gray-900">المتدرب: أحمد محمود</p>
+                        <p class="text-sm text-gray-500">منصب: متدرب خدمة عملاء</p>
+                    </div>
+                </div>
+                <!-- إحصائيات التقدم -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-8">
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="text-3xl font-extrabold text-orange-600">60%</p>
+                        <p class="text-sm text-gray-600">نسبة التقدم الإجمالية</p>
+                    </div>
+                    <div class="p-4 bg-yellow-50 rounded-lg">
+                        <p class="text-3xl font-extrabold text-yellow-600">450</p>
+                        <p class="text-sm text-gray-600">النقاط المكتسبة</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-3xl font-extrabold text-green-600">3</p>
+                        <p class="text-sm text-gray-600">الشارات المنجزة</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-3xl font-extrabold text-blue-600">5/8</p>
+                        <p class="text-sm text-gray-600">الاختبارات المجتازة</p>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-4">شاراتك المنجزة</h3>
+                <div class="flex flex-wrap gap-4">
+                    <div class="flex items-center space-x-2 space-x-reverse p-3 bg-orange-100 rounded-full shadow-md">
+                        <i data-lucide="star" class="w-5 h-5 text-orange-600 fill-orange-400"></i>
+                        <span class="text-sm font-medium text-gray-700">خبير خدمة</span>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse p-3 bg-green-100 rounded-full shadow-md">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-green-600 fill-green-400"></i>
+                        <span class="text-sm font-medium text-gray-700">سفير النظافة</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. الموارد (Resources) -->
+        <section data-page="resources" class="resources-page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-orange-200">مكتبة الموارد (SOPs، وصفات، فيديوهات)</h2>
+            <div class="space-y-4">
+                <div class="bg-white p-5 rounded-xl shadow-md border-r-4 border-blue-500">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
+                        <i data-lucide="file-text" class="w-6 h-6 text-blue-500 ml-2"></i> سياسة النظافة والسلامة الغذائية (SOP)
+                    </h3>
+                    <p class="text-gray-500">إجراءات التشغيل الموحدة لتخزين الطعام ودرجات الحرارة الآمنة.</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-md border-r-4 border-green-500">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
+                        <i data-lucide="chef-hat" class="w-6 h-6 text-green-500 ml-2"></i> كتاب الوصفات الرسمي (Standard Recipes)
+                    </h3>
+                    <p class="text-gray-500">المقادير الدقيقة وطرق التحضير لضمان جودة المنتج.</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-md border-r-4 border-red-500">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
+                        <i data-lucide="video" class="w-6 h-6 text-red-500 ml-2"></i> فيديو: التعامل مع الشكاوى الصعبة
+                    </h3>
+                    <p class="text-gray-500">تدريب مرئي على سيناريوهات خدمة العملاء.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- أيقونة ونافذة الدردشة (AI Bot) -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <!-- أيقونة الذكاء الاصطناعي (زر دائري برتقالي) -->
+        <button id="ai-chat-btn" onclick="toggleChatbot()" class="bg-orange-500 text-white w-14 h-14 rounded-full shadow-xl hover:bg-orange-600 transition duration-300 flex items-center justify-center p-3 btn-amazon">
+            <i data-lucide="message-square-text" class="w-7 h-7"></i>
+        </button>
+
+        <!-- مربع المحادثة -->
+        <div id="ai-chat-box" class="hidden absolute bottom-20 right-0 w-80 md:w-96 bg-white rounded-xl shadow-2xl flex flex-col h-96 border border-gray-200 transform transition-all duration-300">
+            <!-- رأس الدردشة -->
+            <div class="bg-orange-500 text-white p-4 rounded-t-xl flex justify-between items-center">
+                <div class="flex items-center">
+                    <i data-lucide="robot" class="w-6 h-6 ml-2"></i>
+                    <span class="font-bold">مساعد الأسئلة الآلي</span>
+                </div>
+                <button onclick="toggleChatbot()" class="text-white hover:text-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- سجل الرسائل -->
+            <div id="chat-messages" class="flex-grow p-4 space-y-4 overflow-y-auto custom-scrollbar">
+                <!-- رسالة ترحيبية من البوت -->
+                <div class="flex justify-start">
+                    <div class="bg-gray-100 p-3 rounded-xl max-w-[85%] shadow-sm text-gray-800">
+                        <p class="text-sm">أهلاً! أنا مساعدك. يمكنني الإجابة على الأسئلة حول **القائمة، التدريب، أو إدارة الموقع**,يمكنك سؤالي عن قائمة المنتجات والمكونات و وحدات التدريب و المناصب الحالية والسياسات والموارد الداخلية</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إدخال الرسالة -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="relative">
+                    <input type="text" id="chat-input" placeholder="اكتب سؤالك هنا..." class="w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:border-orange-500 pr-10">
+                    <button onclick="sendMessage()" class="absolute left-1 top-1/2 transform -translate-y-1/2 bg-orange-500 text-white p-2 rounded-full hover:bg-orange-600 disabled:opacity-50" id="send-button">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                    <div id="loading-indicator" class="hidden absolute left-3 top-1/2 transform -translate-y-1/2">
+                         <div class="w-4 h-4 border-2 border-t-2 border-white rounded-full animate-spin border-orange-500"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // تهيئة أيقونات Lucide
+        lucide.createIcons();
+
+        // ------------------------------------
+        // البيانات
+        // ------------------------------------
+
+        const categories = [
+            { id: 'all', name: 'الكل' },
+            { id: 'burger', name: 'برجر وسندوتشات' },
+            { id: 'pizza', name: 'بيتزا ولفائف' },
+            { id: 'salad', name: 'سلطات ومقبلات' },
+            { id: 'drinks', name: 'مشروبات وحلويات' },
+            { id: 'combo', name: 'عروض الكومبو' },
+        ];
+
+        const products = [
+            { id: 101, name: "برجر كلاسيك", desc: "لحم بقري، خس، طماطم، صلصة خاصة.", price: 45, rating: 4.5, reviews: 150, category: 'burger', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Burger', 
+              ingredients: "180غ لحم بقري صافي، خبز بريوش، خس آيسبيرغ، طماطم مقطعة، صلصة المايونيز والكاتشب الخاصة." },
+            { id: 102, name: "بيتزا مارجريتا", desc: "صلصة طماطم، جبنة موزاريلا طازجة، ريحان.", price: 55, rating: 4.8, reviews: 200, category: 'pizza', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Pizza',
+              ingredients: "عجينة إيطالية، صلصة طماطم، جبنة موزاريلا، أوراق ريحان طازجة، زيت زيتون." },
+            { id: 103, name: "باستا ألفريدو", desc: "باستا فيتوتشيني، صلصة كريمة، فطر.", price: 60, rating: 4.2, reviews: 90, category: 'pizza', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Pasta',
+              ingredients: "باستا فيتوتشيني، صلصة كريمة غنية، فطر، جبنة بارميزان." },
+            { id: 104, name: "سلطة سيزر بالدجاج", desc: "خس روماني، دجاج مشوي، خبز محمص.", price: 35, rating: 4.6, reviews: 120, category: 'salad', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Salad',
+              ingredients: "خس روماني، شرائح دجاج مشوي، جبنة بارميزان، خبز محمص، صلصة سيزر." },
+            { id: 105, name: "عصير ليمون بالنعناع", desc: "ليمون طازج مع نعناع.", price: 20, rating: 4.9, reviews: 80, category: 'drinks', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Juice',
+              ingredients: "ليمون طازج، أوراق نعناع، ماء، سكر (حسب الرغبة)." },
+            { id: 106, name: "كومبو العائلة", desc: "2 برجر + بيتزا وسط + بطاطا + 2 مشروب.", price: 140, rating: 4.7, reviews: 50, category: 'combo', 
+              img: 'https://placehold.co/300x200/fcc29f/6d3a1f?text=Combo',
+              ingredients: "تشكيلة من الأطباق المذكورة بعرض خاص." },
+        ];
+
+        const modules = [
+            { id: 1, title: "أساسيات الخدمة 101", desc: "الترحيب بالعميل، لغة الجسد، آداب المائدة.", score: "85%", status: "مكتمل", color: "green" },
+            { id: 2, title: "النظافة والسلامة الغذائية", desc: "تنظيف الأسطح، تخزين الطعام، معايير الصحة العامة.", score: "92%", status: "مكتمل", color: "green" },
+            { id: 3, title: "إدارة الطلبات والـ POS", desc: "إدخال الطلبات بدقة، التعامل مع التعديلات، نظام نقاط البيع.", score: "50%", status: "قيد التقدم", color: "yellow" },
+            { id: 4, title: "التعامل مع الشكاوى", desc: "تقنية الإنصات، الاعتذار، حل المشكلات بفعالية.", score: "-", status: "لم يبدأ", color: "gray" },
+            { id: 5, title: "تقنيات البيع الإضافي (Upselling)", desc: "اقتراح الإضافات، الحلوى، والمشروبات المميزة.", score: "-", status: "لم يبدأ", color: "gray" },
+        ];
+        
+        // حالة السلة
+        let cart = [];
+        let currentFilter = 'all';
+
+        // ------------------------------------
+        // منطق التنقل والصفحات
+        // ------------------------------------
+        function navigate(page, data = null) {
+            document.querySelectorAll('[data-page]').forEach(section => {
+                section.style.display = 'none';
+            });
+            const target = document.querySelector(`[data-page="${page}"]`);
+            if (target) {
+                target.style.display = 'block';
+                if (page === 'dish-details' && data) {
+                    renderDishDetails(data.productId);
+                } else if (page === 'cart') {
+                    renderCart();
+                }
+            }
+        }
+        window.navigate = navigate;
+
+        // ------------------------------------
+        // عرض النجوم
+        // ------------------------------------
+        function renderStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    stars += `<i data-lucide="star" class="w-4 h-4 fill inline-block"></i>`;
+                } else if (i - 0.5 <= rating) {
+                    stars += `<i data-lucide="star-half" class="w-4 h-4 fill inline-block"></i>`;
+                } else {
+                    stars += `<i data-lucide="star" class="w-4 h-4 empty inline-block"></i>`;
+                }
+            }
+            return `<div class="rating flex items-center">${stars}</div>`;
+        }
+        window.renderStars = renderStars;
+
+        // ------------------------------------
+        // عرض المنتجات (قائمة أمازون)
+        // ------------------------------------
+        function renderProductCard(p) {
+            return `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col transition duration-300 hover:shadow-2xl border border-gray-100">
+                    <a href="#" onclick="navigate('dish-details', { productId: ${p.id} })" class="block">
+                        <img src="${p.img}" onerror="this.onerror=null;this.src='https://placehold.co/300x200/fcc29f/6d3a1f?text=${p.name.replace(/\s/g, '+')}'" alt="" class="w-full h-48 object-cover transition duration-500 hover:scale-[1.02]">
+                    </a>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <a href="#" onclick="navigate('dish-details', { productId: ${p.id} })" class="text-xl font-bold text-gray-800 mb-1 hover:text-orange-600">${p.name}</a>
+                        <p class="text-gray-500 text-sm mb-2 line-clamp-2 flex-grow">${p.desc}</p>
+                        <div class="flex items-center space-x-2 space-x-reverse mb-3">
+                            ${renderStars(p.rating)}
+                            <span class="text-xs text-gray-500">(${p.reviews} تقييم)</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-auto pt-2 border-t border-gray-100">
+                            <span class="text-2xl font-black text-orange-600">${p.price} ر.س</span>
+                            <button onclick="addToCart(${p.id})" class="btn-amazon bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-orange-600 flex items-center">
+                                <i data-lucide="shopping-cart" class="w-4 h-4 ml-1"></i> أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMenu(filter = 'all') {
+            const productGrid = document.getElementById('product-grid');
+            const filteredProducts = filter === 'all' 
+                ? products 
+                : products.filter(p => p.category === filter);
+            
+            if (productGrid) {
+                 productGrid.innerHTML = filteredProducts.map(renderProductCard).join('');
+                 lucide.createIcons(); // إعادة تهيئة الأيقونات بعد إضافة المحتوى
+            }
+
+            // تفعيل الزر الحالي
+            document.querySelectorAll('#menu-filter button').forEach(btn => {
+                btn.classList.remove('bg-gray-800', 'text-white', 'font-bold');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+
+            const activeBtn = document.querySelector(`#menu-filter button[data-filter="${filter}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-gray-800', 'text-white', 'font-bold');
+                activeBtn.classList.remove('bg-gray-100', 'text-gray-700');
+            }
+            currentFilter = filter;
+        }
+        // جعل الدالة متاحة عالميًا لمعالجة خطأ ReferenceError
+        window.renderMenu = renderMenu;
+
+        function renderCategories() {
+            const homeCategories = document.getElementById('home-categories');
+            const categoryBar = document.getElementById('category-bar');
+            const menuFilter = document.getElementById('menu-filter');
+
+            const categoryHtml = categories.filter(c => c.id !== 'all').map(c => `
+                <div onclick="navigate('menu'); renderMenu('${c.id}')" class="bg-white p-4 rounded-xl shadow-md hover:shadow-lg transition cursor-pointer border-t-4 border-orange-500 text-center">
+                    <i data-lucide="${c.id === 'burger' ? 'sandwich' : c.id === 'pizza' ? 'pizza' : c.id === 'salad' ? 'bowl-salad' : c.id === 'drinks' ? 'coffee' : 'gift'}" class="w-8 h-8 text-orange-600 mx-auto mb-2"></i>
+                    <p class="font-bold text-gray-800 text-sm">${c.name}</p>
+                </div>
+            `).join('');
+
+            const categoryBarHtml = categories.map(c => `
+                <button onclick="navigate('menu'); renderMenu('${c.id}')" class="p-1.5 px-3 rounded-lg text-white hover:bg-gray-700 whitespace-nowrap">${c.name}</button>
+            `).join('');
+
+            const menuFilterHtml = categories.map(c => `
+                <button data-filter="${c.id}" onclick="renderMenu('${c.id}')" class="p-2 px-4 rounded-full text-sm font-semibold transition ${c.id === 'all' ? 'bg-gray-800 text-white font-bold' : 'bg-gray-100 text-gray-700'}">
+                    ${c.name}
+                </button>
+            `).join('');
+
+            if (homeCategories) homeCategories.innerHTML = categoryHtml;
+            if (categoryBar) categoryBar.innerHTML = categoryBarHtml;
+            if (menuFilter) menuFilter.innerHTML = menuFilterHtml;
+        }
+        
+        function renderTrainingModules() {
+            const moduleList = document.getElementById('module-list');
+            const getColorClass = (status) => {
+                if (status === 'مكتمل') return 'border-green-500';
+                if (status === 'قيد التقدم') return 'border-yellow-500';
+                return 'border-gray-300';
+            };
+
+            if (moduleList) {
+                moduleList.innerHTML = modules.map(m => `
+                    <div class="bg-white p-5 rounded-xl shadow-md border-r-4 ${getColorClass(m.status)} flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-1">${m.title}</h3>
+                            <p class="text-gray-500 text-sm mb-2">${m.desc}</p>
+                            <p class="text-xs font-semibold text-gray-700">الدرجة: <span class="${m.color.includes('green') ? 'text-green-600' : 'text-orange-500'}">${m.score}</span> | الحالة: <span class="text-${m.color}-600">${m.status}</span></p>
+                        </div>
+                        <button class="bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-orange-600 transition duration-150">
+                            ${m.status === 'مكتمل' ? 'مراجعة' : 'ابدأ الاختبار'}
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ------------------------------------
+        // تفاصيل الطبق
+        // ------------------------------------
+        function renderDishDetails(id) {
+            const dish = products.find(p => p.id === id);
+            const contentDiv = document.getElementById('dish-details-content');
+
+            if (!dish || !contentDiv) return;
+
+            contentDiv.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- الصورة والتفاصيل الأساسية -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <h1 class="text-4xl font-black text-gray-900">${dish.name}</h1>
+                        <div class="flex items-center space-x-4 space-x-reverse text-xl mb-4">
+                            ${renderStars(dish.rating)}
+                            <span class="text-base text-gray-500">(${dish.reviews} تقييم)</span>
+                        </div>
+                        <p class="text-3xl font-bold text-orange-600 border-b pb-4">${dish.price} ر.س</p>
+                        <p class="text-gray-700 leading-relaxed">${dish.desc}</p>
+
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center"><i data-lucide="list-ordered" class="w-5 h-5 ml-2"></i> المكونات الرئيسية</h3>
+                            <p class="text-gray-600 text-sm">${dish.ingredients}</p>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="text-lg font-bold text-blue-800 mb-2 flex items-center"><i data-lucide="graduation-cap" class="w-5 h-5 ml-2"></i> نقاط تدريب المتدرب</h3>
+                            <p class="text-blue-600 text-sm">تأكد من معرفة جميع المكونات لتقديم اقتراحات البيع الإضافي (Upselling) بدقة.</p>
+                        </div>
+                    </div>
+
+                    <!-- منطقة الطلب (مثل أمازون) -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <img src="${dish.img}" onerror="this.onerror=null;this.src='https://placehold.co/400x300/fcc29f/6d3a1f?text=${dish.name.replace(/\s/g, '+')}'" alt="" class="w-full h-auto rounded-lg mb-4 object-cover">
+                        <div class="text-3xl font-black text-orange-600 mb-4">${dish.price} ر.س</div>
+                        <button onclick="addToCart(${dish.id}); navigate('cart');" class="btn-amazon bg-orange-500 text-white w-full py-3 rounded-full font-bold mb-3">
+                            أضف إلى السلة
+                        </button>
+                        <button class="bg-gray-100 text-gray-800 w-full py-3 rounded-full font-semibold border border-gray-300 hover:bg-gray-200">
+                            أضف إلى قائمة الأمنيات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- تقييمات العملاء (Section Simulation) -->
+                <div class="mt-10 border-t pt-8">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">تقييمات العملاء</h3>
+                    <div class="space-y-4">
+                        <!-- تقييم 1 -->
+                        <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-yellow-500">
+                            <p class="font-bold text-gray-800">محمد. س <span class="text-sm font-normal text-gray-500">- 2024/10/25</span></p>
+                            ${renderStars(5)}
+                            <p class="text-gray-700 mt-1">البرجر كان طازجاً جداً والصلصة ممتازة! يستحق كل نجمة.</p>
+                        </div>
+                        <!-- تقييم 2 -->
+                        <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-yellow-500">
+                            <p class="font-bold text-gray-800">فاطمة أ. <span class="text-sm font-normal text-gray-500">- 2024/10/20</span></p>
+                            ${renderStars(4)}
+                            <p class="text-gray-700 mt-1">الباستا رائعة ولكن كمية الفطر كانت قليلة نوعاً ما.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ------------------------------------
+        // منطق السلة
+        // ------------------------------------
+
+        function addToCart(id) {
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    cart.push({ ...product, quantity: 1 });
+                }
+            }
+            updateCartUI();
+        }
+        window.addToCart = addToCart;
+
+        function updateQuantity(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            renderCart();
+            updateCartUI();
+        }
+        window.updateQuantity = updateQuantity;
+
+        function renderCart() {
+            const cartList = document.getElementById('cart-items-list');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+            
+            if (!cartList || !subtotalEl || !totalEl) return;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `<p class="text-gray-600 text-center p-8 bg-white rounded-xl shadow-md">سلتك فارغة حالياً. ابدأ التسوق من <a href="#" onclick="navigate('menu')" class="text-orange-500 hover:text-orange-600 font-bold">القائمة</a>.</p>`;
+                subtotalEl.textContent = '0 ر.س';
+                totalEl.textContent = '0 ر.س';
+                return;
+            }
+
+            let subtotal = 0;
+            const itemsHtml = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                return `
+                    <div class="flex items-center bg-white p-4 rounded-xl shadow-md border border-gray-100">
+                        <img src="${item.img}" onerror="this.onerror=null;this.src='https://placehold.co/100x80/fcc29f/6d3a1f?text=${item.name.replace(/\s/g, '+')}'" alt="" class="w-20 h-20 object-cover rounded-lg ml-4">
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-lg text-gray-800">${item.name}</h4>
+                            <p class="text-sm text-gray-500">السعر للوحدة: ${item.price} ر.س</p>
+                        </div>
+                        <div class="flex items-center space-x-2 space-x-reverse ml-4">
+                            <button onclick="updateQuantity(${item.id}, 1)" class="bg-orange-100 text-orange-600 p-1.5 rounded-full hover:bg-orange-200"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                            <span class="font-bold w-6 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, -1)" class="bg-orange-100 text-orange-600 p-1.5 rounded-full hover:bg-orange-200"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="font-bold text-lg text-orange-600 w-24 text-left mr-4">
+                            ${itemTotal} ر.س
+                        </div>
+                        <button onclick="updateQuantity(${item.id}, -${item.quantity})" class="text-red-500 hover:text-red-700 p-2"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                    </div>
+                `;
+            }).join('');
+
+            cartList.innerHTML = itemsHtml;
+            subtotalEl.textContent = `${subtotal.toFixed(2)} ر.س`;
+            totalEl.textContent = `${subtotal.toFixed(2)} ر.س`; // Total = Subtotal (no tax/shipping simulation)
+            lucide.createIcons();
+        }
+        
+        function updateCartUI() {
+            const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function simulateCheckout() {
+            if (cart.length === 0) {
+                alertBox('السلة فارغة', 'الرجاء إضافة أطباق قبل إتمام الدفع.', 'warning');
+                return;
+            }
+            alertBox('تمت عملية الدفع بنجاح!', 'سيتم تحضير طلبك. شكراً لثقتك بـ أمازون فودز.', 'success');
+            cart = [];
+            renderCart();
+            updateCartUI();
+        }
+        window.simulateCheckout = simulateCheckout;
+
+        // ------------------------------------
+        // صندوق الرسائل المخصص (بديل لـ alert)
+        // ------------------------------------
+
+        function alertBox(title, message, type = 'info') {
+            const color = type === 'success' ? 'bg-green-500' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            const icon = type === 'success' ? 'check-circle' : type === 'warning' ? 'alert-triangle' : 'info';
+
+            const boxHtml = `
+                <div id="custom-alert" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-[9999] flex items-center justify-center">
+                    <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-center border-t-4 ${color}">
+                        <i data-lucide="${icon}" class="w-10 h-10 text-white p-2 rounded-full ${color} mx-auto mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">${title}</h3>
+                        <p class="text-gray-600 mb-4">${message}</p>
+                        <button onclick="document.getElementById('custom-alert').remove()" class="btn-amazon ${color} text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90">حسناً</button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', boxHtml);
+            lucide.createIcons();
+        }
+        window.alertBox = alertBox;
+
+        // ------------------------------------
+        // منطق أيقونة الذكاء الاصطناعي (AI Bot)
+        // ------------------------------------
+
+        const chatBox = document.getElementById('ai-chat-box');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        function toggleChatbot() {
+            chatBox.classList.toggle('hidden');
+            if (!chatBox.classList.contains('hidden')) {
+                chatInput.focus();
+                scrollToBottom();
+            }
+        }
+        // جعل الدالة متاحة عالميًا للزر
+        window.toggleChatbot = toggleChatbot;
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+            const bubbleClass = isUser ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-800';
+            const htmlContent = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+
+            messageDiv.innerHTML = `
+                <div class="${bubbleClass} p-3 rounded-xl max-w-[85%] shadow-md">
+                    <p class="text-sm">${htmlContent}</p>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // إرسال الرسالة عند الضغط على Enter
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const userQuery = chatInput.value.trim();
+            if (userQuery === "") return;
+
+            // عرض رسالة المستخدم
+            addMessage(userQuery, true);
+            chatInput.value = "";
+            chatInput.disabled = true;
+            sendButton.disabled = true;
+            loadingIndicator.classList.remove('hidden');
+
+            try {
+                const botResponse = await getBotResponse(userQuery);
+                addMessage(botResponse);
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                addMessage("عذراً، حدث خطأ أثناء الاتصال بالمساعد الآلي. يرجى المحاولة لاحقاً.");
+            } finally {
+                chatInput.disabled = false;
+                sendButton.disabled = false;
+                loadingIndicator.classList.add('hidden');
+                chatInput.focus();
+            }
+        }
+
+        // ------------------------------------
+        // تكوين واستدعاء Gemini API
+        // ------------------------------------
+        
+        // التعليمات النظامية (System Instruction) تحدد نطاق عمل البوت بدقة
+        const systemInstruction = `
+            أنت مساعد آلي للأسئلة الشائعة والتدريب في مطعم 'أمازون فودز'.
+            مهمتك الرئيسية هي الإجابة فقط على الأسئلة المتعلقة بالمعلومات الداخلية المحددة للمنصة والمطعم:
+
+            **البيانات الداخلية المتاحة (يجب الاعتماد عليها فقط):**
+            * **المصمم والمسؤول الإداري:** محمد فتحي هو مصمم هذا الموقع والمسؤول الوحيد عن إدارته.
+            * **قائمة المنتجات (المكونات):**
+                * **برجر كلاسيك:** لحم بقري، خس، طماطم، صلصة خاصة. المكونات التفصيلية: 180غ لحم بقري صافي، خبز بريوش، خس آيسبيرغ، طماطم مقطعة، صلصة المايونيز والكاتشب الخاصة.
+                * **بيتزا مارجريتا:** صلصة طماطم، جبنة موزاريلا طازجة، ريحان. المكونات التفصيلية: عجينة إيطالية، صلصة طماطم، جبنة موزاريلا، أوراق ريحان طازجة، زيت زيتون.
+                * **باستا ألفريدو:** باستا فيتوتشيني، صلصة كريمة، فطر.
+                * **عصير ليمون بالنعناع:** ليمون طازج مع نعناع.
+            * **وحدات التدريب:** أساسيات الخدمة، النظافة والسلامة الغذائية، إدارة الطلبات والـ POS، التعامل مع الشكاوى، تقنيات البيع الإضافي (Upselling).
+            * **السياسات والموارد:** سياسة النظافة، كتاب الوصفات الرسمي، فيديو التعامل مع الشكاوى.
+            * **منصب المتدرب:** المتدرب الحالي يشغل منصب متدرب خدمة عملاء.
+            
+            **قواعد الرد الصارمة (يجب الالتزام بها):**
+            1.  إذا كان السؤال يخص القائمة أو التدريب أو الإدارة (محمد فتحي) ولكن المعلومات غير كافية لديك، أجب بـ: "**لا يوجد معلومات كافية، الرجاء التواصل مع خدمة العملاء.**"
+            2.  إذا كان السؤال لا يخص المطعم أو الموقع إطلاقاً (مثل أسئلة عن التاريخ، أخبار عامة، طبخ عام، أو أي شيء خارج نطاق المطعم المحدد)، أجب بـ: "**هذا خارج موضوع المطعم.**"
+            3.  يجب أن تكون الإجابة باللغة العربية الفصحى.
+        `;
+        
+        const apiKey = ""; 
+        const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+        
+        async function callGeminiAPI(query, systemPrompt, retries = 3) {
+            const payload = {
+                contents: [{ parts: [{ text: query }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(`${apiUrl}?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) {
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (text) {
+                        return text;
+                    } else {
+                        return "لا يوجد معلومات كافية، الرجاء التواصل مع خدمة العملاء.";
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    if (i === retries - 1) throw error;
+                }
+            }
+        }
+
+        async function getBotResponse(userQuery) {
+            return await callGeminiAPI(userQuery, systemInstruction);
+        }
+
+        // ------------------------------------
+        // التهيئة عند التحميل
+        // ------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories(); // لعرض التصنيفات في شريط التنقل والقائمة الرئيسية
+            renderMenu();      // لعرض قائمة المنتجات الافتراضية
+            renderTrainingModules(); // لعرض بطاقات التدريب
+            navigate('home');  // العودة للصفحة الرئيسية
+            updateCartUI();    // تحديث عداد السلة
+        });
+    </script>
+</body>
+</html>
